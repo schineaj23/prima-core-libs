@@ -407,6 +407,17 @@ with the assistance of Justin Littman (Library of Congress).
 		<xsd:attribute name="WIDTH" type="xsd:float" use="required"/>
 		<xsd:attribute name="HPOS" type="xsd:float" use="required"/>
 		<xsd:attribute name="VPOS" type="xsd:float" use="required"/>
+		<xsd:attribute name="PC" use="optional">
+			<xsd:annotation>
+				<xsd:documentation>Confidence level of the OCR for this print space or margin (CCS extension). A value between 0 (unsure) and 1 (sure).</xsd:documentation>
+			</xsd:annotation>
+			<xsd:simpleType>
+				<xsd:restriction base="xsd:float">
+					<xsd:minInclusive value="0"/>
+					<xsd:maxInclusive value="1"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+		</xsd:attribute>
 	</xsd:complexType>
 	<xsd:simpleType name="PointsType">
 		<xsd:annotation>
