@@ -29,17 +29,17 @@ import org.xml.sax.SAXException;
 
 /**
  * XML validator for a specific schema.<br>
- * Validators are usually managed by a ValidatorProvider. 
- * 
+ * Validators are usually managed by a ValidatorProvider.
+ *
  * @author Christian Clausner
  *
  */
 public class XmlValidator {
-	
+
 	URL schemaSource;
 	Schema schema = null;
 	XmlFormatVersion schemaVersion;
-	
+
 	public XmlValidator(URL schemaSource, XmlFormatVersion schemaVersion) {
 		this.schemaSource = schemaSource;
 		this.schemaVersion = schemaVersion;
@@ -50,11 +50,11 @@ public class XmlValidator {
 	 * @return Schema location
 	 */
 	public URL getSchemaSource() {
-		return schemaSource; 
+		return schemaSource;
 	}
-	
+
 	/**
-	 * Returns the schema object that can be used for validating XML (e.g. DOM or SAX). 
+	 * Returns the schema object that can be used for validating XML (e.g. DOM or SAX).
 	 */
 	public Schema getSchema() {
 		if (schema == null) {
@@ -63,17 +63,19 @@ public class XmlValidator {
 			try {
 				URL schemaSource = getSchemaSource();
 				InputStream inputStream = schemaSource.openStream();
-				Source src = new StreamSource(inputStream);
+				//Pass the schema URL as the system ID so that relative imports/includes
+				//(e.g. a bundled schema importing a sibling xlink.xsd) resolve against it.
+				Source src = new StreamSource(inputStream, schemaSource.toExternalForm());
 				schema = schemaFactory.newSchema(src);
 			} catch (SAXException e) {
 				e.printStackTrace();
 			} catch (IOException e) {
 				e.printStackTrace();
-			} 
+			}
 		}
 		return schema;
 	}
-	
+
 	/**
 	 * Returns the schema version of this validator
 	 * @return Version object
