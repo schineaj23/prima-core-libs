@@ -61,6 +61,7 @@ public class AltoXmlNames {
 	public static final String ATTR_ACCURACY			= "ACCURACY";
 	public static final String ATTR_PC					= "PC";
 	public static final String ATTR_WC					= "WC";
+	public static final String ATTR_CC					= "CC";
 	public static final String ATTR_GC					= "GC";
 	public static final String ATTR_VC					= "VC";
 	public static final String ATTR_HPOS				= "HPOS";

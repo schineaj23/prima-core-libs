@@ -548,10 +548,65 @@ public class SaxPageHandler_Alto_2_1 extends SaxPageHandler {
 		if ((i = atts.getIndex(AltoXmlNames.ATTR_VPOS)) >= 0) 
 			t = (int)Double.parseDouble(atts.getValue(i));
 		currentWord.setCoords(createPolygonFromBoundingBox(l, t, w, h));
-		
+
 		//Text content
-		if ((i = atts.getIndex(AltoXmlNames.ATTR_CONTENT)) >= 0)
-			currentWord.setText(atts.getValue(i));
+		String content = null;
+		if ((i = atts.getIndex(AltoXmlNames.ATTR_CONTENT)) >= 0) {
+			content = atts.getValue(i);
+			currentWord.setText(content);
+		}
+
+		//Word confidence (ALTO 'WC' attribute, range 0..1)
+		if ((i = atts.getIndex(AltoXmlNames.ATTR_WC)) >= 0) {
+			try {
+				currentWord.setConfidence(Double.valueOf(atts.getValue(i)));
+			} catch (NumberFormatException exc) {
+				//Ignore malformed confidence value
+			}
+		}
+
+		//Character confidences (ALTO 'CC' attribute, one value per character).
+		//There is no per-character confidence field in the PAGE model, so the
+		//values are reported via the word's comments (paired with the characters
+		//when the counts match).
+		if ((i = atts.getIndex(AltoXmlNames.ATTR_CC)) >= 0)
+			addCharacterConfidenceComment(currentWord, content, atts.getValue(i));
+	}
+
+	/**
+	 * Appends a human-readable character-confidence note (from the ALTO 'CC'
+	 * attribute) to the given word's comments. When the number of confidence
+	 * values matches the number of characters, each value is paired with its
+	 * character; otherwise the raw value is reported.
+	 *
+	 * @param word Word to annotate
+	 * @param content Text content of the word (may be null)
+	 * @param charConfidences Raw ALTO 'CC' attribute value
+	 */
+	private void addCharacterConfidenceComment(Word word, String content, String charConfidences) {
+		if (charConfidences == null || charConfidences.isEmpty())
+			return;
+
+		//ALTO allows the values to be separated by spaces or packed as single digits.
+		String[] values = charConfidences.trim().contains(" ")
+				? charConfidences.trim().split("\\s+")
+				: charConfidences.trim().split("");
+
+		StringBuilder note = new StringBuilder("Character confidence (CC): ");
+		if (content != null && content.length() == values.length) {
+			for (int c = 0; c < values.length; c++) {
+				if (c > 0)
+					note.append("  ");
+				note.append(content.charAt(c)).append('=').append(values[c]);
+			}
+		} else {
+			note.append(charConfidences);
+		}
+
+		String existing = word.getComments();
+		word.setComments(existing == null || existing.isEmpty()
+				? note.toString()
+				: existing + "\n" + note);
 	}
 	
 	private void handleglyphNode(Attributes atts) {
@@ -574,10 +629,19 @@ public class SaxPageHandler_Alto_2_1 extends SaxPageHandler {
 		if ((i = atts.getIndex(AltoXmlNames.ATTR_VPOS)) >= 0) 
 			t = (int)Double.parseDouble(atts.getValue(i));
 		currentGlyph.setCoords(createPolygonFromBoundingBox(l, t, w, h));
-		
+
 		//Text content
 		if ((i = atts.getIndex(AltoXmlNames.ATTR_CONTENT)) >= 0)
 			currentGlyph.setText(atts.getValue(i));
+
+		//Glyph confidence (ALTO 'GC' attribute, range 0..1)
+		if ((i = atts.getIndex(AltoXmlNames.ATTR_GC)) >= 0) {
+			try {
+				currentGlyph.setConfidence(Double.valueOf(atts.getValue(i)));
+			} catch (NumberFormatException exc) {
+				//Ignore malformed confidence value
+			}
+		}
 	}
 	
 	private void handleHyphenNode(Attributes atts) {
