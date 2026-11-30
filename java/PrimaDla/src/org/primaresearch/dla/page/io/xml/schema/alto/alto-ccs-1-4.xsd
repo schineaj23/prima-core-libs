@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- ALTO: Analyzed Layout and Text Object -->
-<!-- Copyright 2004 CCS Content Conversion Specialists GmbH, Germany -->
+<!-- Copyright 2001-2003 by Alexander Egger (1), Birgit Stehno (2) and Gregor Retti (2),
+(1) University of Graz and (2) University of Innsbruck, Austria 
+for Version 1.0-03, October 25, 2003 -->
+<!-- Invented and developed during the EU-funded Project METAe, the Metadata Engine Project, by the authors
+with contributions of Ralph Tiede, CCS GmbH, Germany -->
+<!-- Copyright 2004-2008 CCS Content Conversion Specialists GmbH, Germany 
+for changes from Version 1.0-03 up to current Version -->
 <!-- Prepared for the Library of Congress by Ralph Tiede, CCS GmbH,
-with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger (University of Graz), Justin Littman (Library of Congress).
+with the assistance of Justin Littman (Library of Congress).
 -->
 <!-- December 14, 2004 -->
-<!-- Version 1.1-04 -->
+<!-- Version 1.4 -->
 <!-- Change History -->
 <!-- June 22, 2004: Version finalized for docWORKS/METAe -->
 <!-- November 19, 2004: Modifications requested by Justin Littman -->
@@ -28,10 +34,21 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
       2. include minor changes requested by JDL
       3. change "ZORDER" to "IDNEXT" (attribute of "BlockType")
 -->
-<!--JDL: Added targetNamespace and xmlns and changes xlink namespace-->
+<!-- Modifications of February 24, 2006:
+      1. ACCURACY attribute added to PAGE element to store information on OCR accuracy
+      2. CS attribute added to TEXTLINE element to indicate manual correction status
+-->
+<!-- Modifications of June 20, 2007 (version 1.3):
+      1. Adaption of xlink namespace and schema location to prevent conflicts on XSL transformations in combination with used namespace in original METS file
+-->
+<!-- Modifications of August 27, 2007 (version 1.4):
+      1. add "QUALITY_DETAIL" attribute to "PAGE" element (gives more details about the page quality, is a free string comparing with QUALITY attribute which is a restrictive one)
+      2. add "Cover" to "POSITION" attribute of "PAGE" element
+      3. specification of interpretation of confidence values (CC, WC, PC and ACCURACY)
+-->
+
 <xsd:schema targetNamespace="http://schema.ccs-gmbh.com/ALTO" xmlns="http://schema.ccs-gmbh.com/ALTO" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xlink="http://www.w3.org/1999/xlink" elementFormDefault="qualified" attributeFormDefault="unqualified">
-<!--JDL:  Changed xlink import-->	
-<xsd:import namespace="http://www.w3.org/1999/xlink" schemaLocation="xlink.xsd"/>
+	<xsd:import namespace="http://www.w3.org/1999/xlink" schemaLocation="xlink.xsd"/>
 	<xsd:element name="alto">
 		<xsd:annotation>
 			<xsd:documentation>ALTO (analyzed layout and text object) stores layout information and 
@@ -55,7 +72,6 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 								</xsd:annotation>
 								<xsd:simpleType>
 									<xsd:restriction base="xsd:string">
-										<xsd:enumeration value="dpi"/>
 										<xsd:enumeration value="pixel"/>
 										<xsd:enumeration value="mm10"/>
 										<xsd:enumeration value="inch1200"/>
@@ -192,17 +208,29 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 										</xsd:annotation>
 									</xsd:attribute>
 									<xsd:attribute name="QUALITY" use="optional">
+										<xsd:annotation>
+											<xsd:documentation>Gives brief information about original page quality</xsd:documentation>
+										</xsd:annotation>
 										<xsd:simpleType>
 											<xsd:restriction base="xsd:string">
-												<xsd:enumeration value="Missing"/>
-												<xsd:enumeration value="Damaged"/>
 												<xsd:enumeration value="OK"/>
+												<xsd:enumeration value="Missing"/>
+												<xsd:enumeration value="Missing in original"/>
+												<xsd:enumeration value="Damaged"/>
+												<xsd:enumeration value="Retained"/>
+												<xsd:enumeration value="Target"/>
+												<xsd:enumeration value="As in original"/>
 											</xsd:restriction>
 										</xsd:simpleType>
 									</xsd:attribute>
+									<xsd:attribute name="QUALITY_DETAIL" type="xsd:string" use="optional">
+										<xsd:annotation>
+											<xsd:documentation>Gives more details about the original page quality, since QUALITY attribute gives only brief and restrictive information</xsd:documentation>
+										</xsd:annotation>
+									</xsd:attribute>	
 									<xsd:attribute name="POSITION" use="optional">
 										<xsd:annotation>
-											<xsd:documentation>Position of the page. Could be lefthanded, righthanded, foldout or single if it has no special position.</xsd:documentation>
+											<xsd:documentation>Position of the page. Could be lefthanded, righthanded, cover, foldout or single if it has no special position.</xsd:documentation>
 										</xsd:annotation>
 										<xsd:simpleType>
 											<xsd:restriction base="xsd:string">
@@ -210,13 +238,30 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 												<xsd:enumeration value="Right"/>
 												<xsd:enumeration value="Foldout"/>
 												<xsd:enumeration value="Single"/>
+												<xsd:enumeration value="Cover"/>
 											</xsd:restriction>
 										</xsd:simpleType>
-									</xsd:attribute>
+									</xsd:attribute>	
 									<xsd:attribute name="PROCESSING" type="xsd:IDREF" use="optional">
 										<xsd:annotation>
 											<xsd:documentation>A link to the processing description that has been used for this page.</xsd:documentation>
 										</xsd:annotation>
+									</xsd:attribute>
+									<xsd:attribute name="ACCURACY" type="xsd:float" use="optional">
+										<xsd:annotation>
+											<xsd:documentation>Estimated percentage of OCR Accuracy in range from 0 to 100 </xsd:documentation>
+										</xsd:annotation>
+									</xsd:attribute>
+									<xsd:attribute name="PC" use="optional">
+										<xsd:annotation>
+											<xsd:documentation>Page Confidence: Confidence level of the ocr for this page. A value between 0 (unsure) and 1 (sure).  </xsd:documentation>
+										</xsd:annotation>
+										<xsd:simpleType>
+											<xsd:restriction base="xsd:float">
+												<xsd:minInclusive value="0"/>
+												<xsd:maxInclusive value="1"/>
+											</xsd:restriction>
+										</xsd:simpleType>
 									</xsd:attribute>
 								</xsd:complexType>
 							</xsd:element>
@@ -334,7 +379,7 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 		</xsd:attribute>
 		<xsd:attribute name="WC" use="optional">
 			<xsd:annotation>
-				<xsd:documentation>Word Confidence: Confidence level of the ocr for this string. A value between 0 and 1.  </xsd:documentation>
+				<xsd:documentation>Word Confidence: Confidence level of the ocr for this string. A value between 0 (unsure) and 1 (sure). </xsd:documentation>
 			</xsd:annotation>
 			<xsd:simpleType>
 				<xsd:restriction base="xsd:float">
@@ -345,7 +390,7 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 		</xsd:attribute>
 		<xsd:attribute name="CC" type="xsd:string" use="optional">
 			<xsd:annotation>
-				<xsd:documentation>Confidence level of each character in that string. A list of numbers, one number between 0 and 9 for each character.</xsd:documentation>
+				<xsd:documentation>Confidence level of each character in that string. A list of numbers, one number between 0 (sure) and 9 (unsure) for each character.</xsd:documentation>
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:complexType>
@@ -362,19 +407,6 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 		<xsd:attribute name="WIDTH" type="xsd:float" use="required"/>
 		<xsd:attribute name="HPOS" type="xsd:float" use="required"/>
 		<xsd:attribute name="VPOS" type="xsd:float" use="required"/>
-                <!--JDL:  Added below.  Need to request that CCS add to schema-->
-		<xsd:attribute name="PC" use="optional">
-			<xsd:annotation>
-				<xsd:documentation>Page Confidence: Confidence level of the ocr for this page. A value between 0 and 1.  </xsd:documentation>
-			</xsd:annotation>
-			<xsd:simpleType>
-				<xsd:restriction base="xsd:float">
-					<xsd:minInclusive value="0"/>
-					<xsd:maxInclusive value="1"/>
-				</xsd:restriction>
-			</xsd:simpleType>
-		</xsd:attribute>
-                
 	</xsd:complexType>
 	<xsd:simpleType name="PointsType">
 		<xsd:annotation>
@@ -604,7 +636,7 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 						<xsd:documentation>A user defined string to identify the type of illustration like photo, map, drawing, chart, ...</xsd:documentation>
 					</xsd:annotation>
 				</xsd:attribute>
-				<xsd:attribute name="FILEID" type="xsd:IDREF" use="optional">
+				<xsd:attribute name="FILEID" type="xsd:string" use="optional">
 					<xsd:annotation>
 						<xsd:documentation>A link to an image which contains only the illustration.</xsd:documentation>
 					</xsd:annotation>
@@ -666,6 +698,11 @@ with the assistance of Gregor Retti (Unisversity of Innsbruck), Alexander Egger 
 							<xsd:attribute name="HPOS" type="xsd:float" use="required"/>
 							<xsd:attribute name="VPOS" type="xsd:float" use="required"/>
 							<xsd:attribute name="BASELINE" type="xsd:float" use="optional"/>
+							<xsd:attribute name="CS" type="xsd:boolean" use="optional">
+								<xsd:annotation>
+									<xsd:documentation>Correction Status. Indicates whether manual correction has been done or not.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:attribute>
 						</xsd:complexType>
 					</xsd:element>
 				</xsd:sequence>

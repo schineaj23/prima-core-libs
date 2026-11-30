@@ -105,9 +105,13 @@ public class PageXmlModelAndValidatorProvider extends XmlModelAndValidatorProvid
 								new URL("http://www.abbyy.com/FineReader_xml/FineReader10-schema-v1.xml"),
 								false);
 
-			//ALTO 1.1 //Didn't work (Cannot resolve the name 'xlink:simpleLink' )
+			//ALTO (CCS), namespace http://schema.ccs-gmbh.com/ALTO.
+			//Mapped to the CCS ALTO 1.4 schema (bundled locally, with a
+			//targetNamespace added so it matches the instance namespace). 1.4 is a
+			//superset of 1.1 and declares attributes such as Page/@PC that real CCS
+			//exports use, so these files now validate instead of being rejected.
 			addSchemaSource(	new XmlFormatVersion("http://schema.ccs-gmbh.com/ALTO"),
-								getClass().getResource("/org/primaresearch/dla/page/io/xml/schema/alto/alto-1-1-041.xsd"),
+								getClass().getResource("/org/primaresearch/dla/page/io/xml/schema/alto/alto-ccs-1-4.xsd"),
 								false);
 
 			//ALTO 2.1
